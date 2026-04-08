@@ -1,0 +1,14 @@
+{
+  "name": "每日行业报告",
+  "schedule": {
+    "kind": "cron",
+    "expr": "0 16 * * 1-5",
+    "tz": "Asia/Shanghai"
+  },
+  "payload": {
+    "kind": "systemEvent",
+    "text": "📈 收盘了！需要查看今日5大核心赛道（电网/光伏/半导体/AI/新能源汽车）表现吗？输入 /行业报告"
+  },
+  "sessionTarget": "main",
+  "enabled": true
+}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h2 class="text-2xl font-bold text-gray-800">项目经历库</h2>
+    <a href="/project/new" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+        + 添加项目
+    </a>
+</div>
+
+{% if projects %}
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for project in projects %}
+    <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition">
+        <div class="flex justify-between items-start mb-3">
+            <h3 class="text-lg font-semibold text-gray-800">{{ project.title }}</h3>
+            <span class="text-xs px-2 py-1 rounded-full 
+                {% if project.difficulty == '复杂' %}bg-red-100 text-red-800
+                {% elif project.difficulty == '中等' %}bg-yellow-100 text-yellow-800
+                {% else %}bg-green-100 text-green-800{% endif %}">
+                {{ project.difficulty }}
+            </span>
+        </div>
+        
+        <p class="text-sm text-gray-600 mb-2">{{ project.company }} | {{ project.period }}</p>
+        
+        {% if project.domain %}
+        <span class="inline-block text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded mb-3">
+            {{ project.domain }}
+        </span>
+        {% endif %}
+        
+        <p class="text-gray-700 text-sm mb-4 line-clamp-3">{{ project.description }}</p>
+        
+        {% if project.tech_stack %}
+        <div class="flex flex-wrap gap-1 mb-4">
+            {% for tech in project.tech_stack %}
+            <span class="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded">{{ tech }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <div class="flex justify-between items-center pt-4 border-t">
+            <a href="/project/{{ project.id }}" class="text-blue-600 hover:text-blue-800 text-sm">查看详情</a>
+            <div class="space-x-2">
+                <a href="/project/{{ project.id }}/edit" class="text-gray-500 hover:text-gray-700 text-sm">编辑</a>
+                <form action="/project/{{ project.id }}/delete" method="POST" class="inline" onsubmit="return confirm('确定删除吗？')">
+                    <button type="submit" class="text-red-500 hover:text-red-700 text-sm">删除</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-12">
+    <p class="text-gray-500 text-lg mb-4">还没有项目经历</p>
+    <a href="/project/new" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition">
+        添加第一个项目
+    </a>
+</div>
+{% endif %}
+
+<div class="mt-8 bg-blue-50 rounded-lg p-6">
+    <h3 class="font-semibold text-blue-800 mb-2">💡 使用流程</h3>
+    <ol class="text-blue-700 space-y-1 text-sm">
+        <li>1. 点击「添加项目」录入你的项目经历（建议每段经历都填）</li>
+        <li>2. 有JD时，使用「JD匹配」功能智能筛选相关项目</li>
+        <li>3. 在「生成简历」页面挑选项目，组合成定制简历</li>
+        <li>4. 导出Markdown格式，复制到Word或简历工具中</li>
+    </ol>
+</div>
+{% endblock %}

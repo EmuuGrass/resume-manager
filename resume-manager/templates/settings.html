@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="text-2xl font-bold text-gray-800 mb-6">⚙️ 系统设置</h2>
+
+<div class="max-w-2xl space-y-6">
+    <!-- AI API配置 -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h3 class="font-semibold text-gray-800 mb-4">🤖 大模型API配置</h3>
+        
+        <form method="POST" action="/settings/save">
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">AI服务商</label>
+                <select name="ai_provider" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <option value="openai" {% if settings.ai_provider == 'openai' %}selected{% endif %}>OpenAI (GPT-4V)</option>
+                    <option value="kimi" {% if settings.ai_provider == 'kimi' %}selected{% endif %}>Kimi (Moonshot)</option>
+                    <option value="claude" {% if settings.ai_provider == 'claude' %}selected{% endif %}>Claude (Anthropic)</option>
+                    <option value="custom" {% if settings.ai_provider == 'custom' %}selected{% endif %}>自定义 (OpenAI兼容)</option>
+                </select>
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">API Key</label>
+                <input type="password" name="api_key" 
+                       value="{{ settings.api_key if settings else '' }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                       placeholder="sk-...">
+                <p class="text-xs text-gray-500 mt-1">API Key仅保存在本地，不会上传到任何服务器</p>
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">API Base URL（可选）</label>
+                <input type="text" name="api_base" 
+                       value="{{ settings.api_base if settings else '' }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                       placeholder="https://api.openai.com/v1">
+                <p class="text-xs text-gray-500 mt-1">使用自定义服务商时填写，留空使用默认值</p>
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">模型名称</label>
+                <input type="text" name="model_name" 
+                       value="{{ settings.model_name if settings else 'gpt-4-vision-preview' }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                       placeholder="gpt-4-vision-preview">
+                <p class="text-xs text-gray-500 mt-1">用于图片识别和JD分析的模型</p>
+            </div>
+            
+            <div class="flex gap-4">
+                <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">
+                    保存配置
+                </button>
+                <button type="button" onclick="testConnection()" class="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 transition">
+                    测试连接
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <!-- 使用说明 -->
+    <div class="bg-blue-50 rounded-lg p-6">
+        <h3 class="font-semibold text-blue-800 mb-3">📖 使用说明</h3>
+        <div class="text-blue-700 text-sm space-y-2">
+            <p><strong>OpenAI：</strong>需要GPT-4 Vision权限，支持图片识别</p>
+            <p><strong>Kimi：</strong>国内可用，支持图片识别，注册即送免费额度</p>
+            <p><strong>Claude：</strong>需要Claude 3 Sonnet/Opus，支持图片识别</p>
+            <p><strong>自定义：</strong>支持任何OpenAI兼容的API（如Azure、第三方代理）</p>
+        </div>
+    </div>
+    
+    <!-- 数据管理 -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h3 class="font-semibold text-gray-800 mb-4">💾 数据管理</h3>
+        <div class="space-y-3">
+            <div class="flex justify-between items-center">
+                <span class="text-gray-700">导出所有数据（JSON）</span>
+                <a href="/api/export-all" class="text-blue-600 hover:text-blue-800 text-sm">下载 →</a>
+            </div>
+            <div class="flex justify-between items-center">
+                <span class="text-gray-700">数据库备份</span>
+                <a href="/api/backup-db" class="text-blue-600 hover:text-blue-800 text-sm">下载 →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function testConnection() {
+    const btn = event.target;
+    const originalText = btn.textContent;
+    btn.textContent = '测试中...';
+    btn.disabled = true;
+    
+    try {
+        const response = await fetch('/api/test-ai-connection', { method: 'POST' });
+        const result = await response.json();
+        
+        if (result.success) {
+            alert('✅ 连接成功！' + (result.model ? `模型：${result.model}` : ''));
+        } else {
+            alert('❌ 连接失败：' + result.error);
+        }
+    } catch (err) {
+        alert('❌ 请求失败：' + err.message);
+    } finally {
+        btn.textContent = originalText;
+        btn.disabled = false;
+    }
+}
+</script>
+{% endblock %}

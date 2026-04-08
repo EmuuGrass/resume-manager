@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 盘中板块排行 - 2026-02-12 10:30</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .header .time {
+            font-size: 1.2em;
+            opacity: 0.9;
+            background: rgba(255,255,255,0.1);
+            padding: 8px 20px;
+            border-radius: 50px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        .section-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .sectors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .sector-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .sector-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .sector-card.up {
+            border-color: #10b981;
+        }
+        
+        .sector-card.down {
+            border-color: #ef4444;
+        }
+        
+        .sector-rank {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .sector-name {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .sector-change {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .sector-change.up {
+            color: #10b981;
+        }
+        
+        .sector-change.down {
+            color: #ef4444;
+        }
+        
+        .sector-details {
+            color: #666;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+        
+        .leader-stock {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: inline-block;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .advice {
+            background: #f0f9ff;
+            border-left: 5px solid #3b82f6;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+        
+        .advice-title {
+            font-size: 1.4em;
+            color: #3b82f6;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .advice-content {
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .hot-sectors {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        
+        .hot-tag {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9em;
+            border-top: 1px solid #eee;
+            margin-top: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .sectors-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <span>📊</span>
+                盘中板块排行
+            </h1>
+            <div class="time">⏰ 2026-02-12 10:30 (早盘)</div>
+        </div>
+        
+        <div class="content">
+            <!-- 统计信息 -->
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-label">上涨板块</div>
+                    <div class="stat-value">46</div>
+                    <div class="stat-label">个</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">下跌板块</div>
+                    <div class="stat-value">39</div>
+                    <div class="stat-label">个</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">平盘板块</div>
+                    <div class="stat-value">1</div>
+                    <div class="stat-label">个</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">平均涨跌</div>
+                    <div class="stat-value">+0.06%</div>
+                    <div class="stat-label">整体表现</div>
+                </div>
+            </div>
+            
+            <!-- 上涨前十板块 -->
+            <div class="section">
+                <h2 class="section-title">
+                    <span>🚀</span>
+                    今日上涨前十板块
+                </h2>
+                <div class="sectors-grid">
+                    <div class="sector-card up">
+                        <div class="sector-rank">#1</div>
+                        <div class="sector-name">小金属</div>
+                        <div class="sector-change up">+3.14%</div>
+                        <div class="sector-details">
+                            <div>成交额: 351.63万亿</div>
+                            <div>换手率: 1.89%</div>
+                            <div class="leader-stock">领涨股: 章源钨业 (+9.99%)</div>
+                        </div>
+                    </div>
+                    
+                    <div class="sector-card up">
+                        <div class="sector-rank">#2</div>
+                        <div class="sector-name">电源设备</div>
+                        <div class="sector-change up">+2.21%</div>
+                        <div class="sector-details">
+                            <div>成交额: 98.57万亿</div>
+                            <div>换手率: 1.00%</div>
+                            <div class="leader-stock">领涨股: 金时科技 (+10.00%)</div>
+                        </div>
+                    </div>
+                    
+                    <div class="sector-card up">
+                        <div class="sector-rank">#3</div>
+                        <div class="sector-name">能源金属</div>
+                        <div class="sector-change up">+1.90%</div>
+                        <div class="sector-details">
+                            <div>成交额: 135.75万亿</div>
+                            <div>换手率: 3.99%</div>
+                            <div class="leader-stock">领涨股: 盛屯矿业 (+10.03%)</div>
+                        </div>
+                    </div>
+                    
+                    <div class="sector-card up">
+                        <div class="sector-rank">#4</div>
+                        <div class="sector-name">电网设备</div>
+                        <div class="sector-change up">+1.59%</div>
+                        <div class="sector-details">
+                            <div>成交额: 313.23万亿</div>
+                            <div>换手率: 2.06%</div>
+                            <div class="leader-stock">领涨股: 顺钠股份 (+9.98%)</div>
+                        </div>
+                    </div>
+                    
+                    <div class="sector-card up">
+                        <div class="sector-rank">#5</div>
+                        <div class="sector-name">有色金属</div>
+                        <div class="sector-change up">+1.49%</div>
+                        <div class="sector-details">
+                            <div>成交额: 268.18万亿</div>
+                            <div>换手率: 1.17%</div>
+                            <div class="leader-stock">领涨股: 和胜股份 (+9.98%)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 下跌前十板块 -->
+            <div class="section">
+                <h2 class="section-title">
+                    <span>📉</span>
+                    今日下跌前十板块
+                </h2>
+                <div class="sectors-grid">
+                    <div class="sector-card down">
+                        <div class="sector-rank">#1</div>
+                        <div class="sector-name">文化传媒</div>
+                        <div class="sector-change down">-2.72%</div>
+                        <div class="sector-details">
+                            <div>成交额: 462.05万亿</div>
+                            <div>跌幅最大板块</div>
+                        </div>
+                    </div>
+                    
+                    <div class="sector-card down">
+                        <div class="sector-rank">#2</div>
+                        <div class="sector-name">游戏</div>
+                        <div class="sector-change down">-1.63%</div>
+                        <div class="sector-details">
+                            <div>成交额: 93.69万亿</div>
+                            <div>传媒娱乐相关</div>
+                        </div>
+                    </div>
+                    
+                    <div class="sector-card down">
+                        <div class="sector-rank">#3</div>
+                        <div class="sector-name">旅游酒店</div>
+                        <div class="sector-change down">-1.32%</div>
+                        <div class="sector-details">
+                            <div>成交额: 46.20万亿</div>
+                            <div>消费板块调整</div>
+                        </div>
+                    </div>
+                    
+                    <div class="sector-card down">
+                        <div class="sector-rank">#4</div>
+                        <div class="sector-name">商业百货</div>
+                        <div class="sector-change down">-1.22%</div>
+                        <div class="sector-details">
+                            <div>成交额: 47.81万亿</div>
+                            <div>零售板块承压</div>
+                        </div>
+                    </div>
+                    
+                    <div class="sector-card down">
+                        <div class="sector-rank">#5</div>
+                        <div class="sector-name">酿酒行业</div>
+                        <div class="sector-change down">-1.12%</div>
+                        <div class="sector-details">
+                            <div>成交额: 64.35万亿</div>
+                            <div>白酒板块调整</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 投资建议 -->
+            <div class="advice">
+                <h3 class="advice-title">
+                    <span>🎯</span>
+                    投资建议
+                </h3>
+                <div class="advice-content">
+                    <p><strong>📊 市场温和上涨，关注资金流入板块</strong></p>
+                    <p>当前市场整体呈现温和上涨态势，上涨板块数量略多于下跌板块，平均涨幅为+0.06%。</p>
+                    
+                    <div class="hot-sectors">
+                        <div class="hot-tag">🔥 小金属</div>
+                        <div class="hot-tag">🔥 电源设备</div>
+                        <div class="hot-tag">🔥 能源金属</div>
+                    </div>
+                    
+                    <p style="margin-top: 15px;"><strong>操作策略：</strong></p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>关注资金流入明显的强势板块（小金属、电源设备、能源金属）</li>
+                        <li>回避跌幅较大的传媒、游戏等板块</li>
+                        <li>控制仓位，精选个股，避免追高</li>
+                        <li>注意观察下午盘面变化，及时调整策略</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>💡 提示：投资有风险，数据仅供参考 | 数据来源：东方财富 | 更新时间：2026-02-12 10:30</p>
+            <p>📧 如需飞书推送，请稍后重试（当前频率限制）</p>
+        </div>
+    </div>
+    
+    <script>
+        // 添加简单的交互效果
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.sector-card');
+            cards.forEach(card => {
+                card.addEventListener('click', function() {
+                    this.style.transform = 'scale(0.98)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 200);
+                });
+            });
+            
+            // 更新时间显示
+            function updateTime() {
+                const now = new Date();
+                const timeStr = now.toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+                document.querySelector('.time').textContent = `⏰ ${timeStr} (实时更新)`;
+            }
+            
+            // 每30秒更新一次时间
+            setInterval(updateTime, 30000);
+        });
+    </script>
+</body>
+</html>

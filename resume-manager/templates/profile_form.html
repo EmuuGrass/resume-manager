@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="text-2xl font-bold text-gray-800 mb-6">
+    {% if profile %}编辑基础信息{% else %}完善基础信息{% endif %}
+</h2>
+
+<form method="POST" class="bg-white rounded-lg shadow-md p-6 max-w-4xl">
+    <!-- 个人信息 -->
+    <div class="mb-8">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">个人信息</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">姓名 *</label>
+                <input type="text" name="name" required
+                       value="{{ profile.name if profile else '' }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">性别</label>
+                <select name="gender" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <option value="">请选择</option>
+                    <option value="男" {% if profile and profile.gender == '男' %}selected{% endif %}>男</option>
+                    <option value="女" {% if profile and profile.gender == '女' %}selected{% endif %}>女</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">籍贯</label>
+                <input type="text" name="hometown"
+                       value="{{ profile.hometown if profile else '' }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                       placeholder="例如：广州">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">电话 *</label>
+                <input type="text" name="phone" required
+                       value="{{ profile.phone if profile else '' }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">邮箱 *</label>
+                <input type="email" name="email" required
+                       value="{{ profile.email if profile else '' }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">期望城市</label>
+                <input type="text" name="target_city"
+                       value="{{ profile.target_city if profile else '' }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                       placeholder="例如：广州">
+            </div>
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-2">期望岗位</label>
+                <input type="text" name="target_position"
+                       value="{{ profile.target_position if profile else '' }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                       placeholder="例如：资深后端工程师 / 广告技术专家">
+            </div>
+        </div>
+    </div>
+
+    <!-- 个人优势 -->
+    <div class="mb-8">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">个人优势</h3>
+        <div>
+            <textarea name="summary" rows="3"
+                      class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      placeholder="简要总结你的核心优势，例如：9年后端开发经验，深耕广告技术与大数据处理领域...">{{ profile.summary if profile else '' }}</textarea>
+        </div>
+    </div>
+
+    <!-- 教育背景 -->
+    <div class="mb-8">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">教育背景</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">学校</label>
+                <input type="text" name="school"
+                       value="{{ profile.school if profile else '' }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">学历</label>
+                <select name="degree" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <option value="">请选择</option>
+                    <option value="本科" {% if profile and profile.degree == '本科' %}selected{% endif %}>本科</option>
+                    <option value="硕士" {% if profile and profile.degree == '硕士' %}selected{% endif %}>硕士</option>
+                    <option value="博士" {% if profile and profile.degree == '博士' %}selected{% endif %}>博士</option>
+                    <option value="大专" {% if profile and profile.degree == '大专' %}selected{% endif %}>大专</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">专业</label>
+                <input type="text" name="major"
+                       value="{{ profile.major if profile else '' }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">时间段</label>
+                <input type="text" name="education_period"
+                       value="{{ profile.education_period if profile else '' }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                       placeholder="例如：2012.09 - 2016.06">
+            </div>
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-2">获奖情况（每行一个）</label>
+                <textarea name="education_awards" rows="2"
+                          class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                          placeholder="例如：学院数据挖掘小组成员&#10;获广东省大学生计算机设计比赛三等奖">{% if profile and profile.education_awards %}{% for award in profile.education_awards %}{{ award }}
+{% endfor %}{% endif %}</textarea>
+            </div>
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-2">英语水平</label>
+                <input type="text" name="english_level"
+                       value="{{ profile.english_level if profile else '' }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                       placeholder="例如：CET-6，可流畅阅读英文技术文档">
+            </div>
+        </div>
+    </div>
+
+    <!-- 专业技能 -->
+    <div class="mb-8">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">专业技能</h3>
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">编程语言</label>
+                <input type="text" name="skill_language"
+                       value="{{ profile.skills.get('编程语言', '') if profile and profile.skills else '' }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                       placeholder="例如：Java（精通）、Golang（熟练）、Python（熟悉）">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">后端框架</label>
+                <input type="text" name="skill_framework"
+                       value="{{ profile.skills.get('后端框架', '') if profile and profile.skills else '' }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                       placeholder="例如：Spring Cloud、Spring Boot、Gin、Netty">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">数据技术</label>
+                <input type="text" name="skill_data"
+                       value="{{ profile.skills.get('数据技术', '') if profile and profile.skills else '' }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                       placeholder="例如：Flink、Spark、Kafka、Doris/SelectDB、Hive">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">存储/缓存</label>
+                <input type="text" name="skill_storage"
+                       value="{{ profile.skills.get('存储缓存', '') if profile and profile.skills else '' }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                       placeholder="例如：MySQL、MongoDB、PostgreSQL、Redis、Elasticsearch">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">云原生</label>
+                <input type="text" name="skill_cloud"
+                       value="{{ profile.skills.get('云原生', '') if profile and profile.skills else '' }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                       placeholder="例如：Kubernetes、Docker、Istio、Tekton、CI/CD">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">中间件</label>
+                <input type="text" name="skill_mq"
+                       value="{{ profile.skills.get('中间件', '') if profile and profile.skills else '' }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                       placeholder="例如：RocketMQ、Nacos、xxl-job">
+            </div>
+        </div>
+    </div>
+
+    <div class="flex gap-4">
+        <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">
+            保存基础信息
+        </button>
+        <a href="/builder" class="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 transition">
+            取消
+        </a>
+    </div>
+</form>
+{% endblock %}

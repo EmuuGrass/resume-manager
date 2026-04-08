@@ -1,0 +1,19 @@
+# 飞书Webhook配置
+# 请将以下配置复制到 .feishu_config 文件并填写你的Webhook地址
+
+# 飞书机器人Webhook地址
+# 获取方式：
+# 1. 在飞书中创建群聊
+# 2. 添加"群机器人" -> "自定义机器人"
+# 3. 设置机器人名称（如：投资助手）
+# 4. 复制Webhook地址
+FEISHU_WEBHOOK_URL='https://open.feishu.cn/open-apis/bot/v2/hook/xxxxxxxx'
+
+# 可选：报告发送时间（默认为工作日16:05）
+# REPORT_SEND_TIME='16:05'
+
+# 可选：是否发送详细报告（true/false）
+# SEND_DETAILED_REPORT=false
+
+# 可选：接收者ID（如果需要@特定人员）
+# RECIPIENT_ID='ou_xxxxxxxx'

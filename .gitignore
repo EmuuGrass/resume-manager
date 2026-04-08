@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+
+# 敏感配置文件（包含API密钥等）
+.feishu_config
+xiaohongshu_config.json
+.moltbot-commands
+moltbot-new-config.json
+
+# 大型二进制文件
+*.zip
+
+# 日志和临时文件
+logs/
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 内存文件（可选，看你是否想保留）
+# memory/
+
+# 报告输出（可选）
+# reports/
+# xiaohongshu_contents/

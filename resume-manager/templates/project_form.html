@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="text-2xl font-bold text-gray-800 mb-6">
+    {% if project %}编辑项目{% else %}添加项目{% endif %}
+</h2>
+
+<form method="POST" class="bg-white rounded-lg shadow-md p-6 max-w-3xl">
+    {% if not project %}
+    <div class="mb-6">
+        <label class="block text-sm font-medium text-gray-700 mb-2">所属公司</label>
+        <div class="flex gap-2">
+            <select name="company_id" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                <option value="">-- 选择公司 --</option>
+                {% for company in companies %}
+                <option value="{{ company.id }}" {% if selected_company_id == company.id %}selected{% endif %}>
+                    {{ company.name }} | {{ company.position }}
+                </option>
+                {% endfor %}
+            </select>
+            <a href="/company/new" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition text-sm flex items-center">
+                + 新公司
+            </a>
+        </div>
+        <p class="text-xs text-gray-500 mt-1">选择公司后，项目将自动关联到该公司履历下</p>
+    </div>
+    {% endif %}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">项目名称 *</label>
+            <input type="text" name="title" required
+                   value="{{ project.title if project else '' }}"
+                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                   placeholder="例如：电商平台重构项目">
+        </div>
+        
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">公司/组织</label>
+            <input type="text" name="company"
+                   value="{{ project.company if project else '' }}"
+                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                   placeholder="例如：字节跳动">
+        </div>
+        
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">时间段</label>
+            <input type="text" name="period"
+                   value="{{ project.period if project else '' }}"
+                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                   placeholder="例如：2023.06 - 2024.02">
+        </div>
+        
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">领域/行业</label>
+            <select name="domain" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                <option value="">请选择</option>
+                <option value="电商" {% if project and project.domain == '电商' %}selected{% endif %}>电商</option>
+                <option value="金融" {% if project and project.domain == '金融' %}selected{% endif %}>金融</option>
+                <option value="社交" {% if project and project.domain == '社交' %}selected{% endif %}>社交</option>
+                <option value="工具" {% if project and project.domain == '工具' %}selected{% endif %}>工具/SaaS</option>
+                <option value="游戏" {% if project and project.domain == '游戏' %}selected{% endif %}>游戏</option>
+                <option value="教育" {% if project and project.domain == '教育' %}selected{% endif %}>教育</option>
+                <option value="医疗" {% if project and project.domain == '医疗' %}selected{% endif %}>医疗</option>
+                <option value="其他" {% if project and project.domain == '其他' %}selected{% endif %}>其他</option>
+            </select>
+        </div>
+        
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">项目复杂度</label>
+            <select name="difficulty" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                <option value="简单" {% if project and project.difficulty == '简单' %}selected{% endif %}>简单（个人/小功能）</option>
+                <option value="中等" {% if project and project.difficulty == '中等' %}selected{% endif %}>中等（模块级）</option>
+                <option value="复杂" {% if project and project.difficulty == '复杂' %}selected{% endif %}>复杂（系统级/架构）</option>
+            </select>
+        </div>
+        
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">技术栈（逗号分隔）</label>
+            <input type="text" name="tech_stack"
+                   value="{{ project.tech_stack | join(', ') if project and project.tech_stack else '' }}"
+                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                   placeholder="例如：Java, Spring Boot, MySQL, Redis, Kafka">
+        </div>
+    </div>
+    
+    <div class="mb-6">
+        <label class="block text-sm font-medium text-gray-700 mb-2">项目描述</label>
+        <textarea name="description" rows="3"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  placeholder="简要描述项目背景、你的角色和主要职责">{{ project.description if project else '' }}</textarea>
+    </div>
+    
+    <div class="mb-6">
+        <label class="block text-sm font-medium text-gray-700 mb-2">
+            核心亮点（每行一个，可加 #标签 便于JD匹配）
+        </label>
+        <textarea name="highlights" rows="5"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 font-mono text-sm"
+                  placeholder="设计并实现订单服务，支持日均百万级订单 #高并发 #微服务&#10;优化数据库查询，接口响应时间从2s降至200ms #性能优化&#10;带领3人团队完成核心模块开发 #团队管理">{% if project and project.highlights %}{% for h in project.highlights %}{{ h.content }}{% for tag in h.tags %} #{{ tag }}{% endfor %}
+{% endfor %}{% endif %}</textarea>
+        <p class="text-xs text-gray-500 mt-1">建议格式：做了什么 + 成果/数据 + #相关标签（如 #高并发 #微服务 #性能优化）</p>
+    </div>
+    
+    <div class="mb-6">
+        <label class="block text-sm font-medium text-gray-700 mb-2">量化指标/数据</label>
+        <input type="text" name="metrics"
+               value="{{ project.metrics if project else '' }}"
+               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+               placeholder="例如：QPS从1K提升到10K，系统可用性99.99%">
+    </div>
+    
+    <div class="flex gap-4">
+        <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">
+            {% if project %}保存修改{% else %}添加项目{% endif %}
+        </button>
+        <a href="/" class="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 transition">
+            取消
+        </a>
+    </div>
+</form>
+{% endblock %}

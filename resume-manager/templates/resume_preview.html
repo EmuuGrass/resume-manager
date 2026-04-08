@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="text-2xl font-bold text-gray-800 mb-6">📋 简历预览</h2>
+
+<div class="bg-white rounded-lg shadow-lg p-8 mb-6" id="resume-content">
+    <!-- 个人信息 -->
+    {% if profile %}
+    <div class="border-b pb-4 mb-6">
+        <h1 class="text-2xl font-bold text-gray-900">{{ profile.name }} - 后端开发工程师</h1>
+        {% if jd_summary %}
+        <p class="text-gray-600 mt-1">目标岗位：{{ jd_summary }}</p>
+        {% endif %}
+        <div class="mt-3 text-sm text-gray-700 space-y-1">
+            <p>{{ profile.gender }} | {{ profile.hometown }} | {{ profile.phone }} | {{ profile.email }}</p>
+            <p>期望城市：{{ profile.target_city }}</p>
+        </div>
+    </div>
+    
+    <!-- 个人优势 -->
+    {% if profile.summary %}
+    <div class="mb-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-3 border-b pb-2">个人优势</h2>
+        <p class="text-gray-700">{{ profile.summary }}</p>
+    </div>
+    {% endif %}
+    
+    <!-- 专业技能 -->
+    {% if profile.skills %}
+    <div class="mb-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-3 border-b pb-2">专业技能</h2>
+        <div class="space-y-2 text-sm">
+            {% for category, skills in profile.skills.items() %}
+            <p><span class="font-medium text-gray-700">{{ category }}：</span>{{ skills }}</p>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- 教育背景 -->
+    {% if profile.school %}
+    <div class="mb-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-3 border-b pb-2">教育背景</h2>
+        <div class="mb-2">
+            <div class="flex justify-between items-start">
+                <div>
+                    <h3 class="font-semibold text-gray-800">{{ profile.school }}</h3>
+                    <p class="text-gray-700">{{ profile.degree }} | {{ profile.major }}</p>
+                </div>
+                <span class="text-sm text-gray-600">{{ profile.education_period }}</span>
+            </div>
+            {% if profile.education_awards %}
+            <ul class="mt-2 space-y-1">
+                {% for award in profile.education_awards %}
+                <li class="text-gray-600 text-sm">• {{ award }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            {% if profile.english_level %}
+            <p class="text-gray-600 text-sm mt-2">{{ profile.english_level }}</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="border-b pb-4 mb-6">
+        <h1 class="text-2xl font-bold text-gray-900">{{ resume_name }}</h1>
+        {% if jd_summary %}
+        <p class="text-gray-600 mt-1">目标岗位：{{ jd_summary }}</p>
+        {% endif %}
+    </div>
+    {% endif %}
+    
+    <!-- 工作经历 -->
+    {% if companies %}
+    <div class="mb-8">
+        <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">工作经历</h2>
+        
+        {% for company in companies %}
+        <div class="mb-6 {% if not loop.last %}border-b pb-6{% endif %}">
+            <div class="flex justify-between items-start mb-2">
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800">{{ company.name }}</h3>
+                    <p class="text-blue-700 font-medium">{{ company.position }}</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm text-gray-600">{{ company.period }}</p>
+                    {% if company.location %}
+                    <p class="text-sm text-gray-500">{{ company.location }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if company.summary %}
+            <p class="text-gray-700 mt-2">{{ company.summary }}</p>
+            {% endif %}
+            
+            {% if company.highlights %}
+            <ul class="mt-2 space-y-1">
+                {% for highlight in company.highlights %}
+                <li class="text-gray-700 text-sm">• {{ highlight }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            
+            {% if company.tech_stack %}
+            <p class="text-sm text-gray-600 mt-2">
+                <span class="font-medium">技术栈：</span>{{ company.tech_stack | join('、') }}
+            </p>
+            {% endif %}
+            
+            <!-- 该公司的项目 -->
+            {% set company_projects = projects | selectattr('company_id', 'equalto', company.id) | list %}
+            {% if not company_projects %}
+                {% set company_projects = projects | selectattr('company', 'equalto', company.name) | list %}
+            {% endif %}
+            
+            {% if company_projects %}
+            <div class="mt-4 bg-gray-50 rounded-lg p-4">
+                <h4 class="font-medium text-gray-700 mb-3">重点项目</h4>
+                {% for project in company_projects %}
+                <div class="mb-4 {% if not loop.last %}border-b pb-4{% endif %}">
+                    <h5 class="font-medium text-gray-800">{{ project.title }}</h5>
+                    <p class="text-sm text-gray-600">{{ project.period }}</p>
+                    
+                    <p class="text-gray-700 mt-2 text-sm">{{ project.description }}</p>
+                    
+                    {% set techs = project.tech_stack | from_json if project.tech_stack is string else project.tech_stack %}
+                    {% if techs %}
+                    <p class="text-sm text-gray-600 mt-2">
+                        <span class="font-medium">技术栈：</span>{{ techs | join('、') }}
+                    </p>
+                    {% endif %}
+                    
+                    {% set highlights = project.highlights | from_json if project.highlights is string else project.highlights %}
+                    {% if highlights %}
+                    <div class="mt-2">
+                        <span class="font-medium text-gray-700 text-sm">核心成果：</span>
+                        <ul class="list-disc list-inside text-gray-700 text-sm mt-1">
+                            {% for h in highlights %}
+                            <li>{{ h.content }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                    
+                    {% if project.metrics %}
+                    <p class="text-sm text-gray-700 mt-2">
+                        <span class="font-medium">量化指标：</span>{{ project.metrics }}
+                    </p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <!-- 独立项目（未关联公司） -->
+    {% set independent_projects = projects | selectattr('company_id', 'equalto', none) | list %}
+    {% if independent_projects %}
+    <div class="mb-8">
+        <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">项目经历</h2>
+        
+        {% for project in independent_projects %}
+        <div class="mb-6 {% if not loop.last %}border-b pb-6{% endif %}">
+            <h3 class="text-lg font-semibold text-gray-800">{{ project.title }}</h3>
+            <p class="text-gray-600 text-sm">{{ project.company }} | {{ project.period }}</p>
+            
+            <p class="text-gray-700 mt-2">{{ project.description }}</p>
+            
+            {% set techs = project.tech_stack | from_json if project.tech_stack is string else project.tech_stack %}
+            {% if techs %}
+            <p class="text-gray-700 mt-2">
+                <span class="font-medium">技术栈：</span>{{ techs | join('、') }}
+            </p>
+            {% endif %}
+            
+            {% set highlights = project.highlights | from_json if project.highlights is string else project.highlights %}
+            {% if highlights %}
+            <div class="mt-2">
+                <span class="font-medium text-gray-700">核心成果：</span>
+                <ul class="list-disc list-inside text-gray-700 mt-1">
+                    {% for h in highlights %}
+                    <li>{{ h.content }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+            
+            {% if project.metrics %}
+            <p class="text-gray-700 mt-2">
+                <span class="font-medium">量化指标：</span>{{ project.metrics }}
+            </p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<div class="bg-blue-50 rounded-lg p-6">
+    <h3 class="font-semibold text-blue-800 mb-3">下一步操作</h3>
+    <div class="space-y-2 text-blue-700">
+        <p>1. 复制上方内容到 Word 或 Markdown 编辑器进一步美化</p>
+        <p>2. 根据需要调整公司/项目顺序和描述细节</p>
+        <p>3. 这份简历已保存到"历史记录"，可随时查看</p>
+    </div>
+    <div class="mt-4 flex gap-4 flex-wrap">
+        <button onclick="copyToClipboard()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+            复制内容
+        </button>
+        <button onclick="exportMarkdown()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition">
+            导出Markdown
+        </button>
+        <a href="/resumes" class="bg-white text-blue-600 border border-blue-600 px-4 py-2 rounded-lg hover:bg-blue-50 transition">
+            查看历史
+        </a>
+        <a href="/" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition">
+            返回首页
+        </a>
+    </div>
+</div>
+
+<script>
+function copyToClipboard() {
+    const content = document.getElementById('resume-content');
+    const text = content.innerText;
+    navigator.clipboard.writeText(text).then(() => {
+        alert('已复制到剪贴板！');
+    });
+}
+
+function exportMarkdown() {
+    let md = `# {{ resume_name }}\n\n`;
+    {% if jd_summary %}
+    md += `目标岗位：{{ jd_summary }}\n\n`;
+    {% endif %}
+    
+    {% if companies %}
+    md += `## 工作经历\n\n`;
+    {% for company in companies %}
+    md += `### {{ company.name }} | {{ company.position }}\n`;
+    md += `{{ company.period }}{% if company.location %} | {{ company.location }}{% endif %}\n\n`;
+    {% if company.summary %}
+    md += `{{ company.summary }}\n\n`;
+    {% endif %}
+    {% if company.highlights %}
+    {% for highlight in company.highlights %}
+    md += `- {{ highlight }}\n`;
+    {% endfor %}
+    md += `\n`;
+    {% endif %}
+    md += `\n`;
+    {% endfor %}
+    {% endif %}
+    
+    {% if projects %}
+    md += `## 项目经历\n\n`;
+    {% for project in projects %}
+    md += `### {{ project.title }}\n`;
+    md += `**{{ project.company }}** | {{ project.period }}\n\n`;
+    md += `{{ project.description }}\n\n`;
+    {% set techs = project.tech_stack | from_json if project.tech_stack is string else project.tech_stack %}
+    {% if techs %}
+    md += `**技术栈**：{{ techs | join('、') }}\n\n`;
+    {% endif %}
+    {% set highlights = project.highlights | from_json if project.highlights is string else project.highlights %}
+    {% if highlights %}
+    md += `**核心成果**：\n`;
+    {% for h in highlights %}
+    md += `- {{ h.content }}\n`;
+    {% endfor %}
+    md += `\n`;
+    {% endif %}
+    {% if project.metrics %}
+    md += `**量化指标**：{{ project.metrics }}\n\n`;
+    {% endif %}
+    {% endfor %}
+    {% endif %}
+    
+    navigator.clipboard.writeText(md).then(() => {
+        alert('Markdown格式已复制到剪贴板！');
+    });
+}
+</script>
+{% endblock %}

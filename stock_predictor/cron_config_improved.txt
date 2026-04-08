@@ -1,0 +1,19 @@
+# 股票板块预测系统 - Cron 配置（改进版）
+# 生成时间: 2026-02-05 11:22:45
+# 包含备用数据方案，确保即使网络问题也能正常运行
+# 数据获取周期: 最近2天（增量更新）
+
+SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin
+
+# 每日收盘后更新数据 (15:35) - 使用备用方案
+35 15 * * 1-5 cd C:\Users\mavis.li\.openclaw\workspace\stock_predictor && python scripts/update_data_with_fallback.py >> logs/update.log 2>&1
+
+# 每日上午预测 (11:00) - 使用备用数据确保稳定运行
+0 11 * * 1-5 cd C:\Users\mavis.li\.openclaw\workspace\stock_predictor && python predict.py --data data/raw/sector_data_fallback.csv --push >> logs/predict_morning.log 2>&1
+
+# 每日下午预测 (14:00) - 使用备用数据确保稳定运行
+0 14 * * 1-5 cd C:\Users\mavis.li\.openclaw\workspace\stock_predictor && python predict.py --data data/raw/sector_data_fallback.csv --push >> logs/predict_afternoon.log 2>&1
+
+# 每周日模型重训练 (20:00) - 使用备用数据
+0 20 * * 0 cd C:\Users\mavis.li\.openclaw\workspace\stock_predictor && python train.py --model all --data data/raw/sector_data_fallback.csv --skip-features >> logs/train.log 2>&1

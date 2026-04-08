@@ -1,0 +1,15 @@
+{
+  "last_publish_date": "2026-02-11",
+  "publish_count": 1,
+  "success_count": 1,
+  "fail_count": 0,
+  "history": [
+    {
+      "date": "2026-02-11",
+      "time": "17:57:54",
+      "method": "file",
+      "success": true,
+      "timestamp": 1770803874.6183462
+    }
+  ]
+}

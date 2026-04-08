@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="text-2xl font-bold text-gray-800 mb-6">🤖 AI智能生成简历</h2>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- 左侧：JD输入 -->
+    <div class="space-y-6">
+        <!-- 方式1：上传截图 -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h3 class="font-semibold text-gray-800 mb-4">📸 方式一：上传JD截图</h3>
+            <form id="ai-resume-form" enctype="multipart/form-data">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">选择JD截图</label>
+                    <input type="file" name="jd_image" id="jd-image" accept="image/*"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <p class="text-xs text-gray-500 mt-1">支持：JPG、PNG、WebP 格式</p>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">目标公司/岗位（可选）</label>
+                    <input type="text" name="target_info" id="target-info"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                           placeholder="例如：字节跳动-后端开发工程师">
+                </div>
+                
+                <button type="submit" id="generate-btn"
+                        class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition flex items-center justify-center gap-2">
+                    <span>🚀 智能生成简历</span>
+                </button>
+            </form>
+        </div>
+        
+        <!-- 方式2：粘贴文本 -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h3 class="font-semibold text-gray-800 mb-4">📝 方式二：粘贴JD文本</h3>
+            <form id="ai-text-form">
+                <div class="mb-4">
+                    <textarea name="jd_text" id="jd-text" rows="8"
+                              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                              placeholder="将JD文本粘贴到这里..."></textarea>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">目标公司/岗位（可选）</label>
+                    <input type="text" name="target_info_text" id="target-info-text"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                           placeholder="例如：字节跳动-后端开发工程师">
+                </div>
+                
+                <button type="submit" id="generate-text-btn"
+                        class="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition">
+                    🚀 智能生成简历
+                </button>
+            </form>
+        </div>
+        
+        <!-- API配置提示 -->
+        <div class="bg-yellow-50 rounded-lg p-4">
+            <h4 class="font-medium text-yellow-800 mb-2">⚙️ AI服务配置</h4>
+            <p class="text-sm text-yellow-700 mb-2">使用AI功能需要配置大模型API Key</p>
+            <a href="/settings" class="text-blue-600 hover:text-blue-800 text-sm">→ 去配置API Key</a>
+        </div>
+    </div>
+    
+    <!-- 右侧：生成结果 -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h3 class="font-semibold text-gray-800 mb-4">📋 生成结果</h3>
+        
+        <div id="result-area" class="hidden">
+            <!-- JD解析结果 -->
+            <div class="mb-6">
+                <h4 class="text-sm font-medium text-gray-700 mb-2">🔍 JD解析</h4>
+                <div id="jd-parse-result" class="bg-gray-50 rounded-lg p-4 text-sm"></div>
+            </div>
+            
+            <!-- 匹配的项目 -->
+            <div class="mb-6">
+                <h4 class="text-sm font-medium text-gray-700 mb-2">🎯 推荐项目</h4>
+                <div id="matched-projects" class="space-y-2"></div>
+            </div>
+            
+            <!-- 生成的简历 -->
+            <div class="mb-6">
+                <h4 class="text-sm font-medium text-gray-700 mb-2">📄 简历预览</h4>
+                <div id="resume-preview" class="bg-gray-50 rounded-lg p-4 text-sm max-h-96 overflow-y-auto"></div>
+            </div>
+            
+            <!-- 操作按钮 -->
+            <div class="flex gap-3">
+                <button onclick="saveResume()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm">
+                    💾 保存到历史
+                </button>
+                <button onclick="copyResume()" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition text-sm">
+                    📋 复制内容
+                </button>
+                <button onclick="editResume()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition text-sm">
+                    ✏️ 手动调整
+                </button>
+            </div>
+        </div>
+        
+        <div id="loading-area" class="hidden text-center py-12">
+            <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <p class="text-gray-600 mt-4">AI正在分析JD并生成简历...</p>
+            <p class="text-gray-500 text-sm mt-2">预计需要10-30秒</p>
+        </div>
+        
+        <div id="empty-area" class="text-center py-12 text-gray-500">
+            <p>👈 在左侧上传JD截图或粘贴文本</p>
+            <p class="text-sm mt-2">AI将自动解析并生成匹配度最高的简历</p>
+        </div>
+    </div>
+</div>
+
+<script>
+let generatedResume = '';
+let resumeData = null;
+
+document.getElementById('ai-resume-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await generateFromImage();
+});
+
+document.getElementById('ai-text-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await generateFromText();
+});
+
+async function generateFromImage() {
+    const fileInput = document.getElementById('jd-image');
+    if (!fileInput.files[0]) {
+        alert('请先选择JD截图');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('jd_image', fileInput.files[0]);
+    formData.append('target_info', document.getElementById('target-info').value);
+    
+    showLoading();
+    
+    try {
+        const response = await fetch('/api/ai/generate-from-image', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+            displayResult(result);
+        } else {
+            alert('生成失败：' + result.error);
+            showEmpty();
+        }
+    } catch (err) {
+        alert('请求失败：' + err.message);
+        showEmpty();
+    }
+}
+
+async function generateFromText() {
+    const jdText = document.getElementById('jd-text').value;
+    if (!jdText.trim()) {
+        alert('请先粘贴JD文本');
+        return;
+    }
+    
+    showLoading();
+    
+    try {
+        const response = await fetch('/api/ai/generate-from-text', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                jd_text: jdText,
+                target_info: document.getElementById('target-info-text').value
+            })
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+            displayResult(result);
+        } else {
+            alert('生成失败：' + result.error);
+            showEmpty();
+        }
+    } catch (err) {
+        alert('请求失败：' + err.message);
+        showEmpty();
+    }
+}
+
+function showLoading() {
+    document.getElementById('empty-area').classList.add('hidden');
+    document.getElementById('result-area').classList.add('hidden');
+    document.getElementById('loading-area').classList.remove('hidden');
+}
+
+function showEmpty() {
+    document.getElementById('empty-area').classList.remove('hidden');
+    document.getElementById('result-area').classList.add('hidden');
+    document.getElementById('loading-area').classList.add('hidden');
+}
+
+function displayResult(result) {
+    resumeData = result;
+    
+    // 显示JD解析结果
+    document.getElementById('jd-parse-result').innerHTML = `
+        <p><strong>岗位：</strong>${result.jd_info.position || '未识别'}</p>
+        <p><strong>公司：</strong>${result.jd_info.company || '未识别'}</p>
+        <p><strong>关键词：</strong>${result.jd_info.keywords?.join('、') || '无'}</p>
+        <p><strong>要求：</strong>${result.jd_info.requirements?.join('；') || '无'}</p>
+    `;
+    
+    // 显示匹配的项目
+    const projectsHtml = result.matched_projects.map((p, i) => `
+        <div class="flex items-center gap-2 p-2 bg-green-50 rounded">
+            <span class="text-green-600">✓</span>
+            <span class="text-sm">${p.title}</span>
+            <span class="text-xs text-gray-500">（匹配度：${p.match_score}分）</span>
+        </div>
+    `).join('');
+    document.getElementById('matched-projects').innerHTML = projectsHtml || '<p class="text-gray-500 text-sm">未匹配到合适项目</p>';
+    
+    // 显示简历预览
+    generatedResume = result.resume_markdown;
+    document.getElementById('resume-preview').innerHTML = `<pre class="whitespace-pre-wrap">${generatedResume}</pre>`;
+    
+    document.getElementById('loading-area').classList.add('hidden');
+    document.getElementById('result-area').classList.remove('hidden');
+}
+
+function copyResume() {
+    navigator.clipboard.writeText(generatedResume).then(() => {
+        alert('简历内容已复制！');
+    });
+}
+
+function saveResume() {
+    if (!resumeData) return;
+    
+    fetch('/api/ai/save-resume', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(resumeData)
+    }).then(r => r.json()).then(result => {
+        if (result.success) {
+            alert('已保存到历史记录！');
+            window.location.href = '/resumes';
+        } else {
+            alert('保存失败：' + result.error);
+        }
+    });
+}
+
+function editResume() {
+    if (!resumeData) return;
+    // 跳转到builder页面，预填充选中的项目
+    const params = new URLSearchParams({
+        company_ids: resumeData.selected_company_ids?.join(','),
+        project_ids: resumeData.selected_project_ids?.join(','),
+        jd_summary: resumeData.jd_info.position || ''
+    });
+    window.location.href = '/builder?' + params.toString();
+}
+</script>
+{% endblock %}

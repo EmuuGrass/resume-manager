@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="text-2xl font-bold text-gray-800 mb-6">📝 简历生成器</h2>
+
+<form method="POST" class="bg-white rounded-lg shadow-md p-6">
+    <div class="mb-6">
+        <label class="block text-sm font-medium text-gray-700 mb-2">简历名称 *</label>
+        <input type="text" name="resume_name" required
+               value="{{ profile.name }}-{{ profile.target_position }}" 
+               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+               placeholder="例如：李慧敏-资深后端工程师">
+    </div>
+    
+    <div class="mb-6">
+        <label class="block text-sm font-medium text-gray-700 mb-2">目标岗位/JD摘要</label>
+        <input type="text" name="jd_summary"
+               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+               placeholder="例如：字节跳动-广告技术专家">
+    </div>
+    
+    <!-- 基础信息 -->
+    {% if profile %}
+    <div class="mb-6 bg-blue-50 rounded-lg p-4">
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="font-semibold text-blue-800">基础信息</h3>
+            <div class="flex items-center gap-3">
+                <a href="/profile/edit" class="text-sm text-blue-600 hover:text-blue-800">✏️ 编辑</a>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" name="include_profile" value="1" checked
+                           class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                    <span class="text-sm text-blue-700">包含在简历中</span>
+                </label>
+            </div>
+        </div>
+        <div class="text-sm text-blue-700 space-y-1">
+            <p><strong>{{ profile.name }}</strong> | {{ profile.gender }} | {{ profile.hometown }}</p>
+            <p>{{ profile.phone }} | {{ profile.email }}</p>
+            <p>期望岗位：{{ profile.target_position }} | 期望城市：{{ profile.target_city }}</p>
+        </div>
+    </div>
+    {% else %}
+    <div class="mb-6 bg-yellow-50 rounded-lg p-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h3 class="font-semibold text-yellow-800">基础信息未设置</h3>
+                <p class="text-sm text-yellow-700 mt-1">完善基础信息可以让简历更完整</p>
+            </div>
+            <a href="/profile/edit" class="bg-yellow-600 text-white px-4 py-2 rounded-lg hover:bg-yellow-700 transition text-sm">
+                完善信息
+            </a>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- 公司履历选择 -->
+    <div class="mb-6">
+        <label class="block text-sm font-medium text-gray-700 mb-3">选择要包含的公司履历</label>
+        
+        {% if companies %}
+        <div class="space-y-3 max-h-64 overflow-y-auto border rounded-lg p-4">
+            {% for company in companies %}
+            <label class="flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 cursor-pointer border {% if company.is_current %}border-green-300 bg-green-50{% else %}border-transparent{% endif %}">
+                <input type="checkbox" name="company_ids" value="{{ company.id }}" 
+                       class="mt-1 w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                       {% if company.is_current %}checked{% endif %}>
+                <div class="flex-1">
+                    <div class="flex items-center gap-2">
+                        <h4 class="font-medium text-gray-800">{{ company.name }}</h4>
+                        {% if company.is_current %}
+                        <span class="text-xs bg-green-100 text-green-800 px-2 py-0.5 rounded">当前</span>
+                        {% endif %}
+                    </div>
+                    <p class="text-sm text-gray-600">{{ company.position }} | {{ company.period }}</p>
+                    {% if company.summary %}
+                    <p class="text-sm text-gray-500 mt-1 line-clamp-2">{{ company.summary[:60] }}...</p>
+                    {% endif %}
+                </div>
+            </label>
+            {% endfor %}
+        </div>
+        <p class="text-xs text-gray-500 mt-2">💡 默认选中当前公司，可根据JD选择最相关的2-3段经历</p>
+        {% else %}
+        <div class="text-center py-4 bg-gray-50 rounded-lg">
+            <p class="text-gray-500">还没有公司履历</p>
+            <a href="/company/new" class="text-blue-600 hover:text-blue-800 text-sm">添加公司 →</a>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- 项目选择 -->
+    <div class="mb-6">
+        <label class="block text-sm font-medium text-gray-700 mb-3">选择要包含的项目</label>
+        
+        {% if projects %}
+        <div class="space-y-2 max-h-64 overflow-y-auto border rounded-lg p-4">
+            {% for project in projects %}
+            <label class="flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-transparent hover:border-gray-200">
+                <input type="checkbox" name="project_ids" value="{{ project.id }}" 
+                       class="mt-1 w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                <div class="flex-1">
+                    <div class="flex justify-between items-start">
+                        <h4 class="font-medium text-gray-800">{{ project.title }}</h4>
+                        <span class="text-xs px-2 py-0.5 rounded-full 
+                            {% if project.difficulty == '复杂' %}bg-red-100 text-red-800
+                            {% elif project.difficulty == '中等' %}bg-yellow-100 text-yellow-800
+                            {% else %}bg-green-100 text-green-800{% endif %}">
+                            {{ project.difficulty }}
+                        </span>
+                    </div>
+                    <p class="text-sm text-gray-600">{{ project.company }} | {{ project.period }}</p>
+                    {% set techs = project.tech_stack | from_json if project.tech_stack is string else project.tech_stack %}
+                    {% if techs %}
+                    <div class="flex flex-wrap gap-1 mt-2">
+                        {% for tech in techs[:4] %}
+                        <span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{{ tech }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </label>
+            {% endfor %}
+        </div>
+        <p class="text-xs text-gray-500 mt-2">💡 建议：根据岗位JD挑选 3-5 个最相关的项目</p>
+        {% else %}
+        <div class="text-center py-4 bg-gray-50 rounded-lg">
+            <p class="text-gray-500">还没有项目</p>
+            <a href="/project/new" class="text-blue-600 hover:text-blue-800 text-sm">添加项目 →</a>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="mb-6">
+        <label class="block text-sm font-medium text-gray-700 mb-2">备注（投递记录用）</label>
+        <textarea name="note" rows="2"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  placeholder="例如：已投递，HR反馈一周内有消息"></textarea>
+    </div>
+    
+    <div class="flex gap-4">
+        <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">
+            生成简历
+        </button>
+        <a href="/" class="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 transition">
+            取消
+        </a>
+    </div>
+</form>
+{% endblock %}

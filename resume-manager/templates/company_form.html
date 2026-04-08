@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="text-2xl font-bold text-gray-800 mb-6">
+    {% if company %}编辑公司履历{% else %}添加公司履历{% endif %}
+</h2>
+
+<form method="POST" class="bg-white rounded-lg shadow-md p-6 max-w-3xl">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">公司名称 *</label>
+            <input type="text" name="name" required
+                   value="{{ company.name if company else '' }}"
+                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                   placeholder="例如：广州钛动科技股份有限公司">
+        </div>
+        
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">职位 *</label>
+            <input type="text" name="position" required
+                   value="{{ company.position if company else '' }}"
+                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                   placeholder="例如：高级后端工程师">
+        </div>
+        
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">时间段</label>
+            <input type="text" name="period"
+                   value="{{ company.period if company else '' }}"
+                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                   placeholder="例如：2024.09 - 至今">
+        </div>
+        
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">工作地点</label>
+            <input type="text" name="location"
+                   value="{{ company.location if company else '' }}"
+                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                   placeholder="例如：广州">
+        </div>
+    </div>
+    
+    <div class="mb-6">
+        <label class="block text-sm font-medium text-gray-700 mb-2">职责概述</label>
+        <textarea name="summary" rows="3"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  placeholder="简述在这家公司的主要职责和工作内容">{{ company.summary if company else '' }}</textarea>
+    </div>
+    
+    <div class="mb-6">
+        <label class="block text-sm font-medium text-gray-700 mb-2">
+            工作亮点（每行一个）
+        </label>
+        <textarea name="highlights" rows="4"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 font-mono text-sm"
+                  placeholder="负责广告归因与计费系统的全面重构，支持多种计费模式&#10;主导技术方案评审，制定Doris表设计规范&#10;跨部门协作：与算法团队对接归因模型">{% if company and company.highlights %}{% for h in company.highlights %}{{ h }}
+{% endfor %}{% endif %}</textarea>
+    </div>
+    
+    <div class="mb-6">
+        <label class="block text-sm font-medium text-gray-700 mb-2">技术栈（逗号分隔）</label>
+        <input type="text" name="tech_stack"
+               value="{{ company.tech_stack | join(', ') if company and company.tech_stack else '' }}"
+               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+               placeholder="例如：Java, Spring Cloud, Flink, Doris, K8s">
+    </div>
+    
+    <div class="mb-6">
+        <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" name="is_current" {% if company and company.is_current %}checked{% endif %}
+                   class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+            <span class="text-sm font-medium text-gray-700">这是当前就职公司</span>
+        </label>
+    </div>
+    
+    <div class="flex gap-4">
+        <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">
+            {% if company %}保存修改{% else %}添加公司{% endif %}
+        </button>
+        <a href="/companies" class="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 transition">
+            取消
+        </a>
+    </div>
+</form>
+{% endblock %}

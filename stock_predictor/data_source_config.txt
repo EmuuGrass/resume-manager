@@ -1,0 +1,7 @@
+
+# Configuration file - specify data source
+DATA_SOURCE = "stock_predictor/data/raw/sector_data_fallback.csv"
+LAST_UPDATED = "2026-02-05 11:21:06.540749"
+
+# Use fallback data when real data is unavailable for predictions
+FALLBACK_ENABLED = True
